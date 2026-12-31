@@ -1,0 +1,21 @@
+name: shop_lab
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    environment:
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:?create .env}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?create .env}
+    ports:
+      - "127.0.0.1:${CH_PORT}:8123"
+    volumes:
+      - ch_data:/var/lib/clickhouse
+      - ./clickhouse/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --user \"$$CLICKHOUSE_USER\" --password \"$$CLICKHOUSE_PASSWORD\" --query 'SELECT count() FROM shop.sales_mv' >/dev/null"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+volumes:
+  ch_data:
+
