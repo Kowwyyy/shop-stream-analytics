@@ -20,3 +20,14 @@ total, unique, revenue, missing, aggregated, sales = map(int, result.split())
 print(f"Заказы {total} / {aggregated}, выручка {revenue} / {sales}, без товара {missing}")
 if not (total > 0 and total == unique == aggregated and revenue == sales and missing == 0):
     raise SystemExit("Проверь данные и останови генератор перед сверкой")
+
+history = query("""
+WITH (SELECT min(end_minute) FROM shop.history_window) AS boundary
+SELECT uniqExact(toStartOfMinute(created_at)), count(), countIf(quantity >= 30)
+FROM shop.orders
+WHERE created_at >= (boundary - 2880) * 60 AND created_at < boundary * 60
+""", retry=False)
+minutes, orders, anomalies = map(int, history.split())
+print(f"История: {minutes}/2880 минут, {orders} заказов, крупных заказов {anomalies}")
+if minutes != 2880:
+    raise SystemExit("В истории есть пропуски")
