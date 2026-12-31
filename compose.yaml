@@ -1,5 +1,18 @@
 name: shop_lab
 services:
+  generator:
+    image: python:3.13-slim
+    env_file: .env
+    environment:
+      CH_URL: http://clickhouse:8123/
+    volumes:
+      - ./generator:/app:ro
+    command: python -u /app/main.py
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    stop_grace_period: 15s
+
   clickhouse:
     image: clickhouse/clickhouse-server:25.8
     environment:
